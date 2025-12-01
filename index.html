@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>SmartCalc — HTML CSS JS Calculator</title>
+  <style>
+    :root{
+      --bg:#0f1724;
+      --panel:#0b1220;
+      --accent:#7c5cff;
+      --accent-2:#00d4ff;
+      --glass: rgba(255,255,255,0.03);
+      --muted:#9aa4b2;
+      --key:#0f1728;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;background:
+      radial-gradient(1200px 400px at 10% 10%, rgba(124,92,255,0.12), transparent 6%),
+      radial-gradient(1000px 300px at 90% 90%, rgba(0,212,255,0.05), transparent 8%),
+      var(--bg);
+      color:#ecf2ff; display:flex; align-items:center; justify-content:center;}
+    .wrap{
+      width:100%; max-width:420px; padding:28px;
+    }
+
+    .calc {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:18px;
+      padding:18px;
+      box-shadow: 0 12px 40px rgba(2,6,23,0.6);
+      border: 1px solid rgba(255,255,255,0.03);
+      backdrop-filter: blur(8px);
+    }
+
+    .brand {
+      display:flex; align-items:center; gap:12px; margin-bottom:12px;
+    }
+    .logo {
+      width:48px; height:48px; border-radius:10px;
+      background: linear-gradient(135deg,var(--accent),var(--accent-2));
+      display:grid; place-items:center; font-weight:700; color:#fff; font-size:18px;
+      box-shadow: 0 8px 24px rgba(124,92,255,0.12);
+    }
+    .brand h1{font-size:16px;margin:0}
+    .brand p{margin:0;color:var(--muted);font-size:12px}
+
+    /* display */
+    .display {
+      background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border-radius:12px; padding:14px 12px; margin-bottom:14px; text-align:right;
+      min-height:74px; display:flex; flex-direction:column; justify-content:center;
+      border: 1px solid rgba(255,255,255,0.02);
+    }
+    .display .expr { color:var(--muted); font-size:13px; word-break:break-all; opacity:0.95; }
+    .display .value { font-size:32px; font-weight:700; line-height:1; margin-top:6px; font-variant-numeric: tabular-nums; }
+
+    /* keypad */
+    .keys {
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    button.key {
+      border:0; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      color:#e9f0ff; padding:18px; border-radius:10px; font-size:18px; cursor:pointer;
+      transition: transform .08s ease, box-shadow .12s ease, background .12s;
+      box-shadow: 0 8px 20px rgba(2,6,23,0.45);
+      user-select:none;
+    }
+    button.key:active { transform: translateY(2px) scale(.998); }
+    button.op { background: linear-gradient(180deg, rgba(124,92,255,0.18), rgba(0,212,255,0.06)); color:#fff; font-weight:700; }
+    button.equal { grid-column: span 2; background: linear-gradient(90deg,var(--accent),var(--accent-2)); box-shadow: 0 12px 36px rgba(0,212,255,0.12); }
+    button.func { background: rgba(255,255,255,0.02); color:var(--muted); font-weight:600; }
+    button.wide { grid-column: span 2; }
+
+    /* small helper text */
+    .hint { margin-top:10px; font-size:12px; color:var(--muted); text-align:center; }
+
+    /* responsive */
+    @media (max-width:420px){
+      .display .value{ font-size:26px }
+      button.key{ padding:14px; font-size:16px }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="calc" role="application" aria-label="Calculator">
+      <div class="brand" aria-hidden="false">
+        <div class="logo">SC</div>
+        <div>
+          <h1>SmartCalc</h1>
+          <p>Fast • Accurate • Keyboard-friendly</p>
+        </div>
+      </div>
+
+      <div class="display" id="display" aria-live="polite">
+        <div class="expr" id="expr">&nbsp;</div>
+        <div class="value" id="value">0</div>
+      </div>
+
+      <div class="keys" role="grid" aria-label="Calculator keys">
+        <button class="key func" data-action="clear" title="Clear (C)">C</button>
+        <button class="key func" data-action="back" title="Backspace (⌫)">⌫</button>
+        <button class="key func" data-action="pm" title="Plus/Minus (±)">±</button>
+        <button class="key op" data-op="/" title="Divide">÷</button>
+
+        <button class="key" data-num="7">7</button>
+        <button class="key" data-num="8">8</button>
+        <button class="key" data-num="9">9</button>
+        <button class="key op" data-op="*" title="Multiply">×</button>
+
+        <button class="key" data-num="4">4</button>
+        <button class="key" data-num="5">5</button>
+        <button class="key" data-num="6">6</button>
+        <button class="key op" data-op="-" title="Minus">−</button>
+
+        <button class="key" data-num="1">1</button>
+        <button class="key" data-num="2">2</button>
+        <button class="key" data-num="3">3</button>
+        <button class="key op" data-op="+" title="Plus">+</button>
+
+        <button class="key" data-num="0" class="wide">0</button>
+        <button class="key" data-num="." title="Decimal">.</button>
+        <button class="key equal wide" data-action="equals" title="Equals (Enter)">=</button>
+      </div>
+
+      <div class="hint">You can also use your keyboard: numbers, + - * /, Enter =, Backspace, .</div>
+    </div>
+  </div>
+
+<script>
+  // Calculator logic
+  (function(){
+    const exprEl = document.getElementById('expr');
+    const valueEl = document.getElementById('value');
+    const keys = document.querySelectorAll('.key');
+
+    let current = '0';     // string for current entry
+    let operator = null;   // '+', '-', '*', '/'
+    let previous = null;   // previous number (as number)
+    let justEvaluated = false;
+
+    const updateDisplay = () => {
+      valueEl.textContent = current;
+      exprEl.textContent = (() => {
+        if(previous === null) return '\u00A0';
+        let opSymbol = operator || '';
+        // show previous + operator + current preview
+        return `${previous} ${opSymbol} ${current}`;
+      })();
+    };
+
+    const inputDigit = (d) => {
+      if(justEvaluated){
+        // start new entry after evaluation
+        current = (d === '.') ? '0.' : d;
+        justEvaluated = false;
+        updateDisplay();
+        return;
+      }
+      if(d === '.'){
+        if(current.includes('.')) return;
+        current += '.';
+      } else {
+        if(current === '0') current = d;
+        else current += d;
+      }
+      updateDisplay();
+    };
+
+    const applyOperator = (op) => {
+      if(operator && !justEvaluated){
+        // if operator exists, evaluate first
+        compute();
+      } else {
+        // store current as previous
+        previous = parseFloat(current);
+      }
+      operator = op;
+      justEvaluated = false;
+      current = '0';
+      updateDisplay();
+    };
+
+    const compute = () => {
+      if(operator === null || previous === null) return;
+      const a = previous;
+      const b = parseFloat(current);
+      let result = 0;
+      switch(operator){
+        case '+': result = a + b; break;
+        case '-': result = a - b; break;
+        case '*': result = a * b; break;
+        case '/': result = b === 0 ? NaN : a / b; break;
+        default: result = b;
+      }
+      // handle precision: round to 12 significant digits to avoid long floats
+      if(!Number.isNaN(result) && Number.isFinite(result)){
+        // strip tiny floating noise
+        result = parseFloat(result.toPrecision(12));
+      }
+      current = String(result);
+      previous = null;
+      operator = null;
+      justEvaluated = true;
+      updateDisplay();
+    };
+
+    const clearAll = () => {
+      current = '0'; previous = null; operator = null; justEvaluated = false;
+      updateDisplay();
+    };
+
+    const backspace = () => {
+      if(justEvaluated){
+        clearAll(); return;
+      }
+      if(current.length <= 1){
+        current = '0';
+      } else {
+        current = current.slice(0, -1);
+        if(current === '-' || current === '-0') current = '0';
+      }
+      updateDisplay();
+    };
+
+    const togglePlusMinus = () => {
+      if(current === '0') return;
+      if(current.startsWith('-')) current = current.slice(1);
+      else current = '-' + current;
+      updateDisplay();
+    };
+
+    // attach button events
+    keys.forEach(k => {
+      k.addEventListener('click', () => {
+        if(k.hasAttribute('data-num')){
+          inputDigit(k.getAttribute('data-num'));
+        } else if(k.hasAttribute('data-op')){
+          const opRaw = k.getAttribute('data-op');
+          // map '*' and '/' to visible ops
+          applyOperator(opRaw);
+        } else if(k.dataset.action){
+          const act = k.dataset.action;
+          if(act === 'clear') clearAll();
+          else if(act === 'back') backspace();
+          else if(act === 'pm') togglePlusMinus();
+          else if(act === 'equals') compute();
+        }
+      });
+    });
+
+    // keyboard support
+    window.addEventListener('keydown', (ev) => {
+      if(ev.ctrlKey || ev.metaKey) return; // ignore shortcuts
+      const k = ev.key;
+      if((k >= '0' && k <= '9') || k === '.'){
+        ev.preventDefault();
+        inputDigit(k);
+        return;
+      }
+      if(k === 'Enter' || k === '='){
+        ev.preventDefault();
+        compute();
+        return;
+      }
+      if(k === 'Backspace'){
+        ev.preventDefault();
+        backspace();
+        return;
+      }
+      if(k === 'Escape' || k.toLowerCase() === 'c'){
+        ev.preventDefault();
+        clearAll();
+        return;
+      }
+      if(k === '+' || k === '-' || k === '*' || k === '/'){
+        ev.preventDefault();
+        applyOperator(k);
+        return;
+      }
+    });
+
+    // initialize
+    updateDisplay();
+  })();
+</script>
+</body>
+</html>
